@@ -1,0 +1,119 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GrievanceAI</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--tx:#1e293b;--mu:#64748b;--navy:#0b1f3a;--bl:#2563eb;--bd:#e2e8f0;--soft:#eef4ff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1424;--card:#12233f;--tx:#e5edf9;--mu:#94a8c7;--bd:#22385c;--soft:#16305a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1424;--card:#12233f;--tx:#e5edf9;--mu:#94a8c7;--bd:#22385c;--soft:#16305a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{display:flex;min-height:100vh}.side{width:230px;background:linear-gradient(180deg,#0b1f3a,#12305c);color:#c7d6ee;padding:12px 0;flex-shrink:0}
+.brand{color:#fff;font-weight:700;font-size:20px;padding:10px 18px}.brand b{color:#60a5fa}
+.side a{display:block;padding:10px 16px;margin:2px 8px;border-radius:8px;cursor:pointer;color:#c7d6ee}.side a:hover,.side a.on{background:rgba(37,99,235,.4);color:#fff}
+main{flex:1;padding:22px;min-width:0}h2{margin:0 0 14px}h4{margin:0 0 10px}
+.card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 2px 12px rgba(11,31,58,.1);margin-bottom:14px}
+.grid{display:grid;gap:14px}.g5{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.stat{border-left:4px solid var(--bl)}.stat small{color:var(--mu)}.stat div{font-size:28px;font-weight:700}
+input,select,textarea,button{font:inherit;color:var(--tx)}input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--bd);border-radius:8px;background:var(--card);margin:4px 0 10px}
+label{font-size:13px;color:var(--mu)}button{background:var(--bl);color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer}button.o{background:transparent;color:var(--bl);border:1px solid var(--bl)}button.r{background:#dc2626}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}th{color:var(--mu);font-size:13px}tr.cl{cursor:pointer}tr.cl:hover{background:var(--soft)}
+.b{padding:2px 9px;border-radius:99px;font-size:12px;color:#fff}.s0{background:#d97706}.s1{background:#0891b2}.s2{background:#2563eb}.s3{background:#16a34a}.s4{background:#dc2626}
+.ai{background:var(--soft);border:1px solid var(--bl);border-radius:12px;padding:14px;font-size:14px}.ai p{margin:4px 0}
+.auth{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b1f3a,#1d4ed8);padding:16px}.auth .card{max-width:420px;width:100%}
+.tag{color:#c7d9ff;text-align:center;font-size:13px;max-width:420px;margin-top:14px}.fl{padding:10px 14px;border-radius:8px;margin-bottom:12px;background:#dcfce7;color:#14532d}.fl.e{background:#fee2e2;color:#7f1d1d}
+a.l{color:var(--bl);cursor:pointer}.mu{color:var(--mu)}.ch{height:250px;position:relative}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:130px}
+@media(max-width:760px){.app{flex-direction:column}.side{width:100%;display:flex;flex-wrap:wrap;align-items:center;padding:6px}.brand{width:100%;padding:6px 12px}.side a{margin:2px}main{padding:14px}}
+</style></head><body><div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const SW=new Set("the and for are was were with that this have has had not but from they them there their been very our out you your can please about into over after when what which will would should could".split(" "));
+const CATS={
+"Water Supply":[["water","tap","pipe","leak","supply","tanker","drinking"],[["leak|burst|pipe","Ageing or damaged pipeline"],["dirty|contaminat|smell","Water contamination"],["pressure|no water|tanker|supply","Supply scheduling shortfall"]],"Dispatch a field team to inspect pipelines and pumping.","Schedule preventive pipeline audits and install pressure sensors."],
+"Electricity":[["electric","power","light","transformer","voltage","outage","wire","streetlight","pole"],[["transformer|voltage|overload","Overloaded transformer"],["streetlight|lamp|pole","Lighting maintenance backlog"],["outage|cut|power","Frequent unplanned outages"]],"Assign the electrical crew and check feeder load.","Plan load upgrades and routine feeder inspections."],
+"Roads & Infrastructure":[["road","pothole","bridge","footpath","pavement","drain","crack","street","flood"],[["pothole|crack|damage","Poor surfacing or delayed repair"],["drain|flood|waterlog","Inadequate drainage"]],"Schedule repair and mark hazards immediately.","Run periodic road surveys and pre-monsoon repairs."],
+"Sanitation & Waste":[["garbage","waste","trash","sewage","sewer","toilet","dustbin","sanitation","dirty","smell","mosquito"],[["garbage|waste|trash|dustbin","Irregular waste collection"],["sewage|sewer|overflow","Blocked sewer line"],["mosquito|smell|stink","Stagnant waste and poor hygiene"]],"Clear the site and review the collection route.","Add bins, fix collection timetables and run hygiene drives."],
+"Healthcare":[["hospital","doctor","medicine","clinic","patient","nurse","ambulance","health"],[["doctor|staff|nurse|absent","Staff shortage"],["medicine|stock","Medicine supply gap"],["ambulance|emergency","Slow emergency response"]],"Escalate to the health officer to check staffing and stock.","Introduce stock tracking and emergency response targets."],
+"Public Safety":[["police","crime","theft","safety","harassment","unsafe","stray","dogs","accident","fire"],[["theft|crime|robbery","Insufficient patrolling"],["harass|unsafe|dark","Poor lighting and safety design"],["stray|dog|animal","Stray animal control gap"]],"Alert the local authority and increase presence.","Increase patrols, lighting and community watch."]};
+const CN=Object.keys(CATS).concat("Other"),ST=["Pending","Under Review","In Progress","Resolved","Rejected"];
+const DEPT=["Water Department","Electricity Board","Public Works","Sanitation Department","Health Department","Police / Safety","General Administration"];
+const tok=s=>(s.toLowerCase().match(/[a-z]{3,}/g)||[]).filter(w=>!SW.has(w));
+function vecs(docs){const T=docs.map(tok),df={},n=docs.length;T.forEach(t=>new Set(t).forEach(w=>df[w]=(df[w]||0)+1));return T.map(t=>{const v={};t.forEach(w=>v[w]=(v[w]||0)+Math.log((1+n)/(1+df[w]))+1);return v})}
+function cos(a,b){let d=0,x=0,y=0;for(const k in a){x+=a[k]*a[k];if(b[k])d+=a[k]*b[k]}for(const k in b)y+=b[k]*b[k];return x&&y?d/Math.sqrt(x*y):0}
+const nl=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");
+function analyze(t,d,loc,cat,rows){const txt=t+" "+d,low=txt.toLowerCase();
+ if(cat==="Auto-detect"){let best="Other",sc=0;for(const c in CATS){const s=CATS[c][0].reduce((a,k)=>a+low.split(k).length-1,0);if(s>sc){sc=s;best=c}}cat=best}
+ let sim=[];if(rows.length){const v=vecs([txt,...rows.map(r=>r.title+" "+r.desc)]);sim=rows.map((r,i)=>({id:r.id,s:cos(v[0],v[i+1])})).filter(x=>x.s>=.35).sort((a,b)=>b.s-a.s).slice(0,5)}
+ const rep=rows.filter(r=>nl(r.loc)===nl(loc)&&r.cat===cat).length+1,k=CATS[cat];
+ let cause="Unclassified issue",rec="Manual review by an admin is recommended.",prev="Review recurring uncategorised themes.";
+ if(k){cause=(k[1].find(c=>new RegExp(c[0]).test(low))||[0,"Service delivery gap"])[1];rec=k[2];prev=k[3]}
+ if(rep>=3)prev+=" Priority: "+rep+" similar complaints at this location suggest a systemic fix.";
+ return{cat,cause,sim,rep,rec,prev}}
+let S;try{S=JSON.parse(localStorage.getItem("gai"))}catch(e){}S=S||{users:[],cs:[]};
+let U=null,V="home",P=null,mode="login",fl=null,confirmDel=null,csv=null,fq={q:"",st:"",cat:""};
+const save=()=>{try{localStorage.setItem("gai",JSON.stringify(S))}catch(e){}};
+const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const H=async(p,s)=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s+p)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+const F=e=>{e.preventDefault();return Object.fromEntries(new FormData(e.target))};
+const now=()=>new Date().toISOString().slice(0,16).replace("T"," ");
+const bd=s=>`<span class="b s${ST.indexOf(s)}">${s}</span>`;
+const hasAdmin=()=>S.users.some(u=>u.role==="admin");
+const go=(v,p)=>{V=v;P=p;confirmDel=null;csv=null;render()};
+const msg=(t,e)=>{fl={t,e}};
+const PW=p=>p.length>=8&&/[A-Za-z]/.test(p)&&/\d/.test(p);
+async function auth(e,m){const f=F(e),em=(f.email||"").trim().toLowerCase();
+ if(m==="setup"||m==="register"){if(!(f.name||"").trim()||f.name.length>80)return msg("Enter your name.",1),render();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return msg("Enter a valid email.",1),render();
+  if(!PW(f.password))return msg("Password needs 8+ characters with letters and digits.",1),render();if(S.users.some(u=>u.email===em))return msg("Email already registered.",1),render();
+  const salt=crypto.randomUUID();S.users.push({id:Date.now(),name:f.name.trim(),email:em,salt,h:await H(f.password,salt),role:m==="setup"?"admin":"user",active:1,at:now()});save();
+  mode=m==="setup"?"adminlogin":"login";msg(m==="setup"?"Admin created. Please sign in.":"Account created. Please sign in.");return render()}
+ if(m==="forgot"){const u=S.users.find(x=>x.email===em);if(!u)return msg("No account with that email.",1),render();if(!PW(f.password))return msg("Password needs 8+ characters with letters and digits.",1),render();
+  u.h=await H(f.password,u.salt);save();mode="login";msg("Password updated. Please sign in.");return render()}
+ const u=S.users.find(x=>x.email===em);if(!u||!u.active||u.h!==await H(f.password,u.salt)||(m==="adminlogin"&&u.role!=="admin"))return msg("Invalid credentials.",1),render();
+ U=u;V="home";fl=null;render()}
+function submitC(e){const f=F(e),t=f.title.trim(),l=f.loc.trim(),d=f.desc.trim();
+ if(t.length<5||l.length<2||d.length<20){msg("Title 5+, location 2+ and description 20+ characters are required.",1);return render()}
+ const a=analyze(t,d,l,f.cat,S.cs),id=Date.now(),tid="GRV-"+new Date().toISOString().slice(2,10).replace(/-/g,"")+"-"+Math.floor(10000+Math.random()*90000);
+ S.cs.push({id,tid,uid:U.id,title:t,cat:a.cat,loc:l,desc:d,status:"Pending",dept:"",at:now(),hist:[[now(),"Complaint submitted",U.name]],resp:[],ai:a});save();
+ msg("Complaint submitted. Your tracking ID is "+tid);go("detail",id)}
+function upd(e,id){const f=F(e),c=S.cs.find(x=>x.id===id);if(f.status!==c.status)c.hist.push([now(),"Status changed: "+c.status+" → "+f.status,U.name]);
+ if(f.dept!==c.dept)c.hist.push([now(),"Assigned to "+(f.dept||"no department"),U.name]);c.status=f.status;c.dept=f.dept;
+ if(f.remark.trim()){c.resp.push([now(),f.remark.trim().slice(0,1000),U.name]);c.hist.push([now(),"Admin response added",U.name])}save();msg("Complaint updated.");render()}
+const cnt=(a,fn)=>{const m={};a.forEach(x=>{const k=fn(x);m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+function table(rows,adm){return `<div class="tw"><table><tr><th>Tracking ID</th><th>Title</th><th>Category</th><th>Location</th>${adm?"<th>Dept</th>":""}<th>Status</th><th>Date</th></tr>${rows.map(c=>`<tr class="cl" onclick="go('detail',${c.id})"><td>${E(c.tid)}</td><td>${E(c.title)}</td><td>${E(c.cat)}</td><td>${E(c.loc)}</td>${adm?`<td>${E(c.dept||"—")}</td>`:""}<td>${bd(c.status)}</td><td>${c.at.slice(0,10)}</td></tr>`).join("")||'<tr><td colspan="7" class="mu">No complaints found.</td></tr>'}</table></div>`}
+function filt(a){const q=fq.q.toLowerCase();return a.filter(c=>(!q||(c.title+c.tid+c.loc).toLowerCase().includes(q))&&(!fq.st||c.status===fq.st)&&(!fq.cat||c.cat===fq.cat)).reverse()}
+function listV(adm){const rows=filt(adm?S.cs:S.cs.filter(c=>c.uid===U.id));
+ return `<h2>${adm?"All complaints":"My complaints"}</h2><div class="card"><div class="row"><input placeholder="Search title, ID, location" value="${E(fq.q)}" oninput="fq.q=this.value;render(1)" id="sq"><select onchange="fq.st=this.value;render()"><option value="">All statuses</option>${ST.map(s=>`<option ${fq.st===s?"selected":""}>${s}</option>`).join("")}</select><select onchange="fq.cat=this.value;render()"><option value="">All categories</option>${CN.map(s=>`<option ${fq.cat===s?"selected":""}>${s}</option>`).join("")}</select>${adm?'<button class="o" onclick="exportCsv()">Export CSV</button>':""}</div></div><div class="card">${table(rows,adm)}</div>`}
+function exportCsv(){const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"',g=s=>/^[=+\-@]/.test(s)?"'"+s:s;
+ csv=["Tracking ID,Title,Category,Location,Status,Department,Submitted,Root cause,Repeat count"].concat(S.cs.map(c=>[c.tid,c.title,c.cat,c.loc,c.status,c.dept,c.at,c.ai.cause,c.ai.rep].map(v=>q(g(String(v==null?"":v)))).join(","))).join("\n");render()}
+function detailV(){const c=S.cs.find(x=>x.id===P);if(!c||(U.role!=="admin"&&c.uid!==U.id))return"<p>Not found.</p>";const adm=U.role==="admin",a=c.ai,ow=S.users.find(u=>u.id===c.uid)||{};
+ return `<div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${E(c.title)}</h2><span class="mu">${E(c.tid)}</span> ${bd(c.status)}</div><button class="o" style="flex:0" onclick="go('${adm?"list":"mine"}')">← Back</button></div><br>
+ <div class="grid ${adm?"g3":""}"><div style="grid-column:span ${adm?2:1}"><div class="card"><div class="row mu"><div>Category<br><b style="color:var(--tx)">${E(c.cat)}</b></div><div>Location<br><b style="color:var(--tx)">${E(c.loc)}</b></div><div>Department<br><b style="color:var(--tx)">${E(c.dept||"Not assigned")}</b></div><div>Submitted<br><b style="color:var(--tx)">${c.at}</b></div></div>${adm?`<p class="mu">By ${E(ow.name)} (${E(ow.email)})</p>`:""}<p style="white-space:pre-wrap">${E(c.desc)}</p></div>
+ <div class="card"><h4>Admin responses</h4>${c.resp.slice().reverse().map(r=>`<div style="border-left:3px solid var(--bl);padding-left:10px;margin-bottom:8px">${E(r[1])}<br><small class="mu">${E(r[2])} · ${r[0]}</small></div>`).join("")||'<span class="mu">No responses yet.</span>'}</div>
+ <div class="card"><h4>History</h4>${c.hist.map(h=>`<div><small class="mu">${h[0]}</small> · ${E(h[1])} <small class="mu">(${E(h[2])})</small></div>`).join("")}</div></div>
+ ${adm?`<div><div class="card"><h4>Manage</h4><form onsubmit="upd(event,${c.id})"><label>Status</label><select name="status">${ST.map(s=>`<option ${s===c.status?"selected":""}>${s}</option>`).join("")}</select><label>Department</label><select name="dept"><option value="">— None —</option>${DEPT.map(s=>`<option ${s===c.dept?"selected":""}>${s}</option>`).join("")}</select><label>Remark / response to user</label><textarea name="remark" rows="3" maxlength="1000"></textarea><button style="width:100%">Save changes</button></form><br>
+ ${confirmDel===c.id?`<p><b>Delete permanently?</b></p><div class="row"><button class="r" onclick="S.cs=S.cs.filter(x=>x.id!==${c.id});save();msg('Complaint deleted.');go('list')">Yes, delete</button><button class="o" onclick="confirmDel=null;render()">Cancel</button></div>`:`<button class="o r" style="width:100%;color:#dc2626;border-color:#dc2626;background:transparent" onclick="confirmDel=${c.id};render()">Delete complaint</button>`}</div>
+ <div class="ai"><h4>AI analysis</h4><p><b>Category:</b> ${E(a.cat)}</p><p><b>Possible root cause:</b> ${E(a.cause)}</p><p><b>Repeats at location:</b> ${a.rep}${a.rep>=3?" ⚠ recurring":""}</p><p><b>Recommendation:</b> ${E(a.rec)}</p><p><b>Preventive action:</b> ${E(a.prev)}</p><p><b>Possible duplicates:</b></p>${a.sim.map(x=>{const r=S.cs.find(y=>y.id===x.id);return r?`<div><a class="l" onclick="go('detail',${r.id})">${E(r.tid)}</a> · ${Math.round(x.s*100)}% · ${r.status}</div>`:""}).join("")||'<span class="mu">None found</span>'}</div></div>`:""}</div>`}
+function homeV(){if(U.role!=="admin"){const m=S.cs.filter(c=>c.uid===U.id);return `<div class="row" style="justify-content:space-between"><h2 style="margin:0">Welcome, ${E(U.name)}</h2><button style="flex:0;white-space:nowrap" onclick="go('new')">+ New complaint</button></div><br><div class="grid g5"><div class="card stat"><small>Total</small><div>${m.length}</div></div>${ST.map(s=>`<div class="card stat"><small>${s}</small><div>${m.filter(c=>c.status===s).length}</div></div>`).join("")}</div><div class="card"><h4>Recent complaints</h4>${table(m.slice(-5).reverse())}</div>`}
+ const n=s=>S.cs.filter(c=>c.status===s).length,top=Object.values(S.cs.filter(c=>c.ai.rep>=2).reduce((m,c)=>{const k=c.ai.cause+"|"+nl(c.loc);if(!m[k]||m[k].ai.rep<c.ai.rep)m[k]=c;return m},{})).sort((a,b)=>b.ai.rep-a.ai.rep).slice(0,5);
+ return `<div class="row" style="justify-content:space-between"><h2 style="margin:0">Admin dashboard</h2><button class="o" style="flex:0;white-space:nowrap" onclick="exportCsv()">Export report (CSV)</button></div><br>${csv?`<div class="card"><h4>CSV report</h4><textarea rows="8" readonly onfocus="this.select()">${E(csv)}</textarea><p class="mu">Select all, copy, and paste into a .csv file or Excel.</p></div>`:""}
+ <div class="grid g5">${[["Registered users",S.users.filter(u=>u.role==="user").length],["Total complaints",S.cs.length],["Pending",n("Pending")],["Under review",n("Under Review")],["Resolved",n("Resolved")]].map(x=>`<div class="card stat"><small>${x[0]}</small><div>${x[1]}</div></div>`).join("")}</div>
+ <div class="grid g3">${[["cCat","Complaints by category"],["cLoc","Complaints by location"],["cMon","Monthly trend"],["cSta","Pending vs resolved"],["cCause","Most common problem types"],["cRep","Repeated complaint analysis"]].map(x=>`<div class="card"><h4>${x[1]}</h4><div class="ch"><canvas id="${x[0]}"></canvas></div></div>`).join("")}</div>
+ <div class="card"><h4>Frequently reported problems &amp; AI recommendations</h4>${top.map(c=>`<div class="ai" style="margin-bottom:8px"><b>${E(c.ai.cause)}</b> · ${E(c.cat)} · ${E(c.loc)} · ${c.ai.rep} reports<br><b>Recommendation:</b> ${E(c.ai.rec)}<br><b>Prevention:</b> ${E(c.ai.prev)}</div>`).join("")||'<span class="mu">No recurring problems yet. Insights appear as complaints accumulate.</span>'}</div>`}
+function charts(){const cs=getComputedStyle(document.documentElement);Chart.defaults.color=cs.getPropertyValue("--mu");Chart.defaults.borderColor=cs.getPropertyValue("--bd");
+ const P=["#2563eb","#60a5fa","#1d4ed8","#93c5fd","#38bdf8","#6366f1","#0891b2","#334155"];
+ const mk=(id,type,rows,o)=>{const c=document.getElementById(id);if(!c)return;if(!rows.length){c.parentNode.innerHTML='<span class="mu">No data yet</span>';return}
+  new Chart(c,{type,data:{labels:rows.map(r=>r[0]),datasets:[{data:rows.map(r=>r[1]),backgroundColor:type==="line"?"rgba(37,99,235,.2)":P,borderColor:"#2563eb",fill:type==="line",tension:.3}]},options:Object.assign({maintainAspectRatio:false,plugins:{legend:{display:/doughnut|pie/.test(type),position:"bottom"}}},o||{})})};
+ mk("cCat","doughnut",cnt(S.cs,c=>c.cat));mk("cLoc","bar",cnt(S.cs,c=>c.loc.trim().toLowerCase()).slice(0,8));mk("cMon","line",cnt(S.cs,c=>c.at.slice(0,7)).sort());mk("cSta","pie",cnt(S.cs,c=>c.status));
+ mk("cCause","bar",cnt(S.cs,c=>c.ai.cause).slice(0,8),{indexAxis:"y"});mk("cRep","bar",cnt(S.cs.filter(c=>c.ai.rep>=2),c=>c.loc.trim().toLowerCase()+" · "+c.cat).slice(0,8),{indexAxis:"y"})}
+function usersV(){return `<h2>Registered users</h2><div class="card tw"><table><tr><th>Name</th><th>Email</th><th>Role</th><th>Complaints</th><th>Joined</th><th>Status</th><th></th></tr>${S.users.map(u=>`<tr><td>${E(u.name)}</td><td>${E(u.email)}</td><td>${u.role}</td><td>${S.cs.filter(c=>c.uid===u.id).length}</td><td>${u.at.slice(0,10)}</td><td>${u.active?"Active":"Disabled"}</td><td>${u.role==="admin"?"":confirmDel==="u"+u.id?`<button class="r" onclick="S.cs=S.cs.filter(c=>c.uid!==${u.id});S.users=S.users.filter(x=>x.id!==${u.id});save();confirmDel=null;render()">Confirm delete</button> <button class="o" onclick="confirmDel=null;render()">Cancel</button>`:`<button class="o" onclick="S.users.find(x=>x.id===${u.id}).active^=1;save();render()">${u.active?"Disable":"Enable"}</button> <button class="o" style="color:#dc2626;border-color:#dc2626" onclick="confirmDel='u${u.id}';render()">Delete</button>`}</td></tr>`).join("")}</table></div>`}
+function newV(){return `<h2>Register a new complaint</h2><div class="card"><form onsubmit="submitC(event)"><div class="row"><div style="flex:2"><label>Title</label><input name="title" required minlength="5" maxlength="120"></div><div><label>Category</label><select name="cat"><option>Auto-detect</option>${CN.map(c=>`<option>${c}</option>`).join("")}</select></div></div><label>Location</label><input name="loc" required minlength="2" maxlength="100" placeholder="e.g. Ward 5, MG Road"><label>Description</label><textarea name="desc" rows="6" required minlength="20" maxlength="2000"></textarea><button>Submit complaint</button></form></div>`}
+function authV(){const m=!hasAdmin()?"setup":mode,T={setup:"First-time setup: create the administrator account",login:"Sign in to your account",register:"Create your account",adminlogin:"Administrator sign in",forgot:"Reset your password"}[m];
+ return `<div class="auth"><div class="card"><h2 style="margin-bottom:2px">Grievance<span style="color:var(--bl)">AI</span></h2><p class="mu" style="margin-top:0">${T}</p>${fl?`<div class="fl ${fl.e?"e":""}">${E(fl.t)}</div>`:""}
+ <form onsubmit="auth(event,'${m}')">${m==="setup"||m==="register"?'<label>Full name</label><input name="name" required maxlength="80">':""}<label>Email</label><input type="email" name="email" required maxlength="120"><label>${m==="forgot"?"New password":"Password"}</label><input type="password" name="password" required><button style="width:100%">${{setup:"Create admin",login:"Sign in",register:"Create account",adminlogin:"Admin sign in",forgot:"Update password"}[m]}</button></form>
+ <p style="text-align:center;font-size:13px">${m==="login"?`<a class="l" onclick="mode='forgot';fl=null;render()">Forgot password?</a> · <a class="l" onclick="mode='register';fl=null;render()">Register</a> · <a class="l" onclick="mode='adminlogin';fl=null;render()">Admin</a>`:m==="setup"?"":`<a class="l" onclick="mode='login';fl=null;render()">Back to sign in</a>`}</p></div><p class="tag">Smart Grievance Management. AI-Powered Root Cause Detection. Better Public Services.</p></div>`}
+function render(keep){const r=document.getElementById("root");if(!U){r.innerHTML=authV();return}
+ const adm=U.role==="admin",nav=(adm?[["home","Dashboard &amp; Analytics"],["list","All Complaints"],["users","Users"]]:[["home","Dashboard"],["new","New Complaint"],["mine","My Complaints"]]).map(x=>`<a class="${V===x[0]?"on":""}" onclick="go('${x[0]}')">${x[1]}</a>`).join("");
+ const body={home:homeV,list:()=>listV(1),mine:()=>listV(0),detail:detailV,users:usersV,new:newV}[V]();
+ r.innerHTML=`<div class="app"><nav class="side"><div class="brand">Grievance<b>AI</b></div>${nav}<a onclick="U=null;mode='login';render()">Log out (${E(U.name)})</a></nav><main>${fl?`<div class="fl ${fl.e?"e":""}">${E(fl.t)}</div>`:""}${body}</main></div>`;fl=null;
+ if(V==="home"&&adm)charts();if(keep){const i=document.getElementById("sq");if(i){i.focus();i.setSelectionRange(99,99)}}}
+render();
+</script></body></html>
